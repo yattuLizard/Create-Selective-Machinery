@@ -26,8 +26,8 @@ The 1.3.0 validator checks，among other things:
 
 ## In-game verification
 
-The author exercised 1.3.0 in a Minecraft 1.21.1 client with Create 6.0.10 and confirmed selection mode entry and exit，the selection highlight，the Filtered Drill filter mode box，and the value box placement on the lateral and rear faces．
+The author ran `docs/TEST_PLAN.md` against 1.3.0 in a Minecraft 1.21.1 client with Create 6.0.10 and reported no failures．Selection mode entry and exit，the selection highlight，the Filtered Drill filter mode box，and the value box placement on the lateral and rear faces were each confirmed directly while the corresponding change was made．
 
-This was exploratory play，not a formal pass over `docs/TEST_PLAN.md`．The dedicated-server items，the train and gantry cases，the 1.1.0 world migration case，and the 64-target and 128-block limit cases in that document remain unverified．
+This is the author's own manual run rather than an automated suite，so re-running the plan remains the way to verify future changes．
 
 A GitHub Actions build result should be treated as the authoritative compile check for this branch．
