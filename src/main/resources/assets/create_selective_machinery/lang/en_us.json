@@ -1,9 +1,9 @@
 {
   "itemGroup.create_selective_machinery": "Create: Selective Machinery",
   "block.create_selective_machinery.individual_contraption_controls": "Individual Contraption Controls",
-  "message.create_selective_machinery.bound": "Bound the Create Wrench to Individual Contraption Controls (%s selected)",
-  "message.create_selective_machinery.unbound": "Exited Individual Contraption Controls selection mode",
-  "message.create_selective_machinery.cleared": "Cleared all selections and bound the Create Wrench to this control panel",
+  "message.create_selective_machinery.bound": "Bound to Individual Contraption Controls (%s selected)",
+  "message.create_selective_machinery.unbound": "Exited selection mode",
+  "message.create_selective_machinery.cleared": "Cleared all selections and bound to this control panel",
   "message.create_selective_machinery.wrong_dimension": "The bound control panel is in another dimension",
   "message.create_selective_machinery.panel_unloaded": "The bound control panel is not loaded",
   "message.create_selective_machinery.panel_missing": "No Individual Contraption Controls exists at the bound position",
@@ -15,5 +15,8 @@
   "message.create_selective_machinery.enabled": "Enabled %s selected actors",
   "message.create_selective_machinery.disabled": "Disabled %s selected actors",
   "block.create_selective_machinery.selective_drill": "Filtered Drill",
-  "filter.create_selective_machinery.selective_drill": "Blocks to Break"
+  "filter.create_selective_machinery.selective_drill": "Blocks to Break",
+  "create_selective_machinery.drill_mode": "Filter Mode",
+  "create_selective_machinery.drill_mode.whitelist": "Break only filtered blocks",
+  "create_selective_machinery.drill_mode.blacklist": "Break everything but filtered blocks"
 }

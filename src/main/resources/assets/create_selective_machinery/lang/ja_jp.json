@@ -1,8 +1,8 @@
 {
   "itemGroup.create_selective_machinery": "Create: Selective Machinery",
   "block.create_selective_machinery.individual_contraption_controls": "個別からくり操作盤",
-  "message.create_selective_machinery.bound": "Createのレンチを個別からくり操作盤に接続しました（選択数: %s）",
-  "message.create_selective_machinery.unbound": "Createのレンチの選択モードを終了しました",
+  "message.create_selective_machinery.bound": "個別からくり操作盤に接続しました（選択数: %s）",
+  "message.create_selective_machinery.unbound": "選択モードを終了しました",
   "message.create_selective_machinery.cleared": "選択をすべて消去し，この操作盤に接続しました",
   "message.create_selective_machinery.wrong_dimension": "接続した操作盤は別のディメンションにあります",
   "message.create_selective_machinery.panel_unloaded": "接続した操作盤を読み込めません",
@@ -15,5 +15,8 @@
   "message.create_selective_machinery.enabled": "選択した %s 個のActorを稼働させました",
   "message.create_selective_machinery.disabled": "選択した %s 個のActorを停止しました",
   "block.create_selective_machinery.selective_drill": "フィルタードリル",
-  "filter.create_selective_machinery.selective_drill": "破壊対象ブロック"
+  "filter.create_selective_machinery.selective_drill": "破壊対象ブロック",
+  "create_selective_machinery.drill_mode": "フィルターモード",
+  "create_selective_machinery.drill_mode.whitelist": "指定ブロックのみ破壊",
+  "create_selective_machinery.drill_mode.blacklist": "指定ブロック以外を破壊"
 }

@@ -12,6 +12,14 @@ import org.jetbrains.annotations.Nullable;
 
 /** Shared conversion and matching logic for stationary and moving drills. */
 final class SelectiveDrillFilterMatcher {
+    /**
+     * Create's {@code ScrollValueBehaviour} persists the drill's filter mode as an ordinal under
+     * this top-level block-entity key. An absent key reads back as {@code 0}, which is
+     * {@link DrillFilterMode#WHITELIST}, so drills assembled before the mode existed keep behaving
+     * the same way.
+     */
+    private static final String MODE_KEY = "ScrollValue";
+
     private SelectiveDrillFilterMatcher() {
     }
 
@@ -25,7 +33,7 @@ final class SelectiveDrillFilterMatcher {
             return false;
         }
         FilterItemStack filter = context.getFilterFromBE();
-        return matches(context.world, filter, state);
+        return matches(context.world, filter, isBlacklist(context.blockEntityData), state);
     }
 
     static boolean matches(Level level, @Nullable CompoundTag blockEntityData, BlockState state) {
@@ -35,14 +43,24 @@ final class SelectiveDrillFilterMatcher {
         FilterItemStack filter = FilterItemStack.of(
                 level.registryAccess(),
                 blockEntityData.getCompound("Filter"));
-        return matches(level, filter, state);
+        return matches(level, filter, isBlacklist(blockEntityData), state);
     }
 
-    private static boolean matches(Level level, FilterItemStack filter, BlockState state) {
+    private static boolean isBlacklist(CompoundTag blockEntityData) {
+        return blockEntityData.getInt(MODE_KEY) == DrillFilterMode.BLACKLIST.ordinal();
+    }
+
+    private static boolean matches(Level level, FilterItemStack filter, boolean blacklist,
+                                   BlockState state) {
         if (filter.isEmpty()) {
-            return false;
+            // No filter configured: behave like a plain Mechanical Drill in both modes.
+            return true;
         }
         ItemStack candidate = blockItem(state);
-        return !candidate.isEmpty() && filter.test(level, candidate);
+        if (candidate.isEmpty()) {
+            // No item form, so the block can never appear in the filter and is never excluded.
+            return blacklist;
+        }
+        return filter.test(level, candidate) != blacklist;
     }
 }

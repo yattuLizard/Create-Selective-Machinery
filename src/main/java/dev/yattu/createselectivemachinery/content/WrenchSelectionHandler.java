@@ -128,6 +128,16 @@ public final class WrenchSelectionHandler {
         return InteractionResult.SUCCESS;
     }
 
+    /**
+     * The control panel this wrench is bound to in the given level, if selection mode is active.
+     * Safe to call on the client: the binding lives in the stack's custom data, which is synced.
+     */
+    public static Optional<BlockPos> getBoundPanelPos(ItemStack stack, Level level) {
+        return getBinding(stack)
+                .filter(binding -> binding.dimension().equals(level.dimension().location().toString()))
+                .map(Binding::pos);
+    }
+
     private static boolean isBoundTo(ItemStack stack, Level level, BlockPos pos) {
         return getBinding(stack)
                 .map(binding -> binding.dimension().equals(level.dimension().location().toString())

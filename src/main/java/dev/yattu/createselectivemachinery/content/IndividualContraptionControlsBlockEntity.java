@@ -98,6 +98,19 @@ public class IndividualContraptionControlsBlockEntity extends SmartBlockEntity {
         return targetOffsets.size();
     }
 
+    /**
+     * Resolves the stored controller-frame offsets back into world positions.
+     * Selections are synced to the client, so this also drives the selection highlight.
+     */
+    public Set<BlockPos> getSelectedWorldPositions() {
+        Direction facing = getBlockState().getValue(IndividualContraptionControlsBlock.FACING);
+        Set<BlockPos> positions = new LinkedHashSet<>();
+        for (BlockPos stored : targetOffsets) {
+            positions.add(worldPosition.offset(SelectionData.fromControllerFrame(stored, facing)));
+        }
+        return positions;
+    }
+
     public SelectionResult toggleTarget(BlockPos targetWorldPos) {
         Direction facing = getBlockState().getValue(IndividualContraptionControlsBlock.FACING);
         BlockPos worldOffset = targetWorldPos.subtract(worldPosition);

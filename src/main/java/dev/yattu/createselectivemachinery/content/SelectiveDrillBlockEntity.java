@@ -4,6 +4,7 @@ import com.simibubi.create.content.kinetics.drill.DrillBlockEntity;
 import com.simibubi.create.content.logistics.filter.FilterItem;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
 import dev.yattu.createselectivemachinery.registry.ModContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -15,6 +16,7 @@ import java.util.List;
 
 public class SelectiveDrillBlockEntity extends DrillBlockEntity {
     public FilteringBehaviour filtering;
+    public ScrollOptionBehaviour<DrillFilterMode> filterMode;
 
     public SelectiveDrillBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.SELECTIVE_DRILL_BLOCK_ENTITY.get(), pos, state);
@@ -29,6 +31,17 @@ public class SelectiveDrillBlockEntity extends DrillBlockEntity {
         filtering.setLabel(Component.translatable(
                 "filter.create_selective_machinery.selective_drill"));
         behaviours.add(filtering);
+
+        filterMode = new ScrollOptionBehaviour<>(DrillFilterMode.class,
+                Component.translatable("create_selective_machinery.drill_mode"),
+                this, new SelectiveDrillModeSlot());
+        // Deliberately not requiresWrench(): the mode box is editable bare-handed.
+        filterMode.withCallback(ignored -> resetBreakingProgress());
+        behaviours.add(filterMode);
+    }
+
+    public boolean isBlacklist() {
+        return filterMode != null && filterMode.get() == DrillFilterMode.BLACKLIST;
     }
 
     @Override
@@ -36,11 +49,22 @@ public class SelectiveDrillBlockEntity extends DrillBlockEntity {
         if (!super.canBreak(stateToBreak, blockHardness)) {
             return false;
         }
-        if (filtering == null || filtering.getFilter().isEmpty()) {
+        if (filtering == null) {
             return false;
         }
+
+        if (filtering.getFilter().isEmpty()) {
+            // No filter configured: behave like a plain Mechanical Drill in both modes.
+            return true;
+        }
+
+        boolean blacklist = isBlacklist();
         ItemStack candidate = SelectiveDrillFilterMatcher.blockItem(stateToBreak);
-        return !candidate.isEmpty() && filtering.test(candidate);
+        if (candidate.isEmpty()) {
+            // No item form, so the block can never appear in the filter and is never excluded.
+            return blacklist;
+        }
+        return filtering.test(candidate) != blacklist;
     }
 
     private static boolean isSupportedFilter(ItemStack stack) {
