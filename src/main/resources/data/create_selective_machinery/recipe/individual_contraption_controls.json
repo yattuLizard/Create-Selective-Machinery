@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " B ",
+    "ECE",
+    " B "
+  ],
+  "key": {
+    "B": { "item": "create:brass_sheet" },
+    "C": { "item": "create:contraption_controls" },
+    "E": { "item": "create:electron_tube" }
+  },
+  "result": {
+    "id": "create_selective_machinery:individual_contraption_controls",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " E",
+    "W "
+  ],
+  "key": {
+    "E": { "item": "create:electron_tube" },
+    "W": { "item": "create:wrench" }
+  },
+  "result": {
+    "id": "create_selective_machinery:actor_selector",
+    "count": 1
+  }
+}

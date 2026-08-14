@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "create_selective_machinery:individual_contraption_controls",
+    "create_selective_machinery:selective_drill"
+  ]
+}
