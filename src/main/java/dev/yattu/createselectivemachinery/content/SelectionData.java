@@ -2,33 +2,25 @@ package dev.yattu.createselectivemachinery.content;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Block;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
 public final class SelectionData {
-    public static final String TARGET_BLOCK_KEY = "IndividualControlTargetBlock";
+    private static final String LEGACY_TARGET_BLOCK_KEY = "IndividualControlTargetBlock";
     public static final String TARGETS_KEY = "IndividualControlTargets";
     public static final int MAX_TARGETS = 64;
 
     private SelectionData() {
     }
 
-    public static void write(CompoundTag tag, @Nullable ResourceLocation targetBlockId,
-                             Collection<BlockPos> controllerFrameOffsets) {
-        if (targetBlockId == null) {
-            tag.remove(TARGET_BLOCK_KEY);
-        } else {
-            tag.putString(TARGET_BLOCK_KEY, targetBlockId.toString());
-        }
+    public static void write(CompoundTag tag, Collection<BlockPos> controllerFrameOffsets) {
+        // v1.1 stored one block type for the whole panel. v1.2 supports mixed actor types.
+        tag.remove(LEGACY_TARGET_BLOCK_KEY);
 
         ListTag targets = new ListTag();
         for (BlockPos offset : controllerFrameOffsets) {
@@ -41,15 +33,7 @@ public final class SelectionData {
         tag.put(TARGETS_KEY, targets);
     }
 
-    @Nullable
-    public static ResourceLocation readTargetBlock(@Nullable CompoundTag tag) {
-        if (tag == null || !tag.contains(TARGET_BLOCK_KEY, Tag.TAG_STRING)) {
-            return null;
-        }
-        return ResourceLocation.tryParse(tag.getString(TARGET_BLOCK_KEY));
-    }
-
-    public static Set<BlockPos> readOffsets(@Nullable CompoundTag tag) {
+    public static Set<BlockPos> readOffsets(CompoundTag tag) {
         Set<BlockPos> offsets = new LinkedHashSet<>();
         if (tag == null || !tag.contains(TARGETS_KEY, Tag.TAG_LIST)) {
             return offsets;
@@ -61,10 +45,6 @@ public final class SelectionData {
             offsets.add(new BlockPos(entry.getInt("X"), entry.getInt("Y"), entry.getInt("Z")));
         }
         return offsets;
-    }
-
-    public static ResourceLocation blockId(Block block) {
-        return BuiltInRegistries.BLOCK.getKey(block);
     }
 
     /**

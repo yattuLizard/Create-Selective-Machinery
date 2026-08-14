@@ -5,7 +5,6 @@ import com.simibubi.create.content.contraptions.Contraption;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import dev.yattu.createselectivemachinery.registry.ModContent;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
@@ -46,11 +45,6 @@ public final class IndividualControlRuntime {
                 continue;
             }
 
-            ResourceLocation targetBlockId = SelectionData.readTargetBlock(panelInfo.nbt());
-            if (targetBlockId == null) {
-                continue;
-            }
-
             boolean panelDisabled = panelState.getValue(IndividualContraptionControlsBlock.DISABLED);
             for (BlockPos storedOffset : SelectionData.readOffsets(panelInfo.nbt())) {
                 BlockPos localOffset = SelectionData.fromControllerFrame(
@@ -58,9 +52,6 @@ public final class IndividualControlRuntime {
                 BlockPos targetPos = panelPos.offset(localOffset);
                 MutablePair<StructureBlockInfo, MovementContext> actor = actorsByPosition.get(targetPos);
                 if (actor == null || actor.right == null) {
-                    continue;
-                }
-                if (!SelectionData.blockId(actor.left.state().getBlock()).equals(targetBlockId)) {
                     continue;
                 }
 
@@ -88,8 +79,7 @@ public final class IndividualControlRuntime {
             MovementContext context = pair.right;
             ItemStack controlStack = behaviour.canBeDisabledVia(context);
             if (controlStack == null) {
-                // MovementContext#disabled belongs to the contraption-controls mechanism.
-                // An Actor that is no longer controllable must not keep a stale custom state.
+                // Create explicitly marks this actor as not controllable through Contraption Controls.
                 context.disabled = false;
                 continue;
             }

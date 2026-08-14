@@ -8,10 +8,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
@@ -20,25 +18,27 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Optional;
 
-public class ActorSelectorItem extends Item {
+public final class WrenchSelectionHandler {
     private static final String BINDING_KEY = "CreateSelectiveMachineryBinding";
     private static final int MAX_DISTANCE = 128;
 
-    public ActorSelectorItem(Properties properties) {
-        super(properties);
+    private WrenchSelectionHandler() {
     }
 
-    @Override
-    public InteractionResult useOn(UseOnContext context) {
+    /**
+     * Handles Individual Contraption Controls selection mode for Create's wrench.
+     * Returning PASS lets the wrench continue with its normal Create behaviour.
+     */
+    public static InteractionResult handle(UseOnContext context) {
         Level level = context.getLevel();
         Player player = context.getPlayer();
-        if (player == null) {
+        if (player == null || !player.mayBuild()) {
             return InteractionResult.PASS;
         }
 
         BlockPos clickedPos = context.getClickedPos();
         BlockState clickedState = level.getBlockState(clickedPos);
-        ItemStack selector = context.getItemInHand();
+        ItemStack wrench = context.getItemInHand();
 
         if (clickedState.is(ModContent.INDIVIDUAL_CONTRAPTION_CONTROLS.get())) {
             if (level.isClientSide()) {
@@ -50,25 +50,39 @@ public class ActorSelectorItem extends Item {
 
             if (player.isShiftKeyDown()) {
                 panel.clearSelections();
-                bind(selector, level, clickedPos);
+                bind(wrench, level, clickedPos);
                 player.displayClientMessage(Component.translatable(
                         "message.create_selective_machinery.cleared"), true);
+            } else if (isBoundTo(wrench, level, clickedPos)) {
+                clearBinding(wrench);
+                player.displayClientMessage(Component.translatable(
+                        "message.create_selective_machinery.unbound"), true);
             } else {
-                bind(selector, level, clickedPos);
+                bind(wrench, level, clickedPos);
                 player.displayClientMessage(Component.translatable(
                         "message.create_selective_machinery.bound", panel.getSelectedCount()), true);
             }
             return InteractionResult.SUCCESS;
         }
 
-        Optional<Binding> binding = getBinding(selector);
+        Optional<Binding> binding = getBinding(wrench);
         if (binding.isEmpty()) {
+            return InteractionResult.PASS;
+        }
+
+        MovementBehaviour behaviour = MovementBehaviour.REGISTRY.get(clickedState);
+        if (behaviour == null) {
+            return InteractionResult.PASS;
+        }
+
+        if (AllBlocks.CONTRAPTION_CONTROLS.has(clickedState)) {
             if (!level.isClientSide()) {
                 player.displayClientMessage(Component.translatable(
-                        "message.create_selective_machinery.no_binding"), true);
+                        "message.create_selective_machinery.not_disableable"), true);
             }
-            return InteractionResult.FAIL;
+            return InteractionResult.SUCCESS;
         }
+
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
@@ -87,6 +101,7 @@ public class ActorSelectorItem extends Item {
             return InteractionResult.FAIL;
         }
         if (!(level.getBlockEntity(panelPos) instanceof IndividualContraptionControlsBlockEntity panel)) {
+            clearBinding(wrench);
             player.displayClientMessage(Component.translatable(
                     "message.create_selective_machinery.panel_missing"), true);
             return InteractionResult.FAIL;
@@ -97,21 +112,8 @@ public class ActorSelectorItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        MovementBehaviour behaviour = MovementBehaviour.REGISTRY.get(clickedState);
-        if (behaviour == null) {
-            player.displayClientMessage(Component.translatable(
-                    "message.create_selective_machinery.not_actor"), true);
-            return InteractionResult.FAIL;
-        }
-        if (AllBlocks.CONTRAPTION_CONTROLS.has(clickedState)
-                || clickedState.is(ModContent.INDIVIDUAL_CONTRAPTION_CONTROLS.get())) {
-            player.displayClientMessage(Component.translatable(
-                    "message.create_selective_machinery.not_disableable"), true);
-            return InteractionResult.FAIL;
-        }
-
         IndividualContraptionControlsBlockEntity.SelectionResult result =
-                panel.toggleTarget(clickedPos, clickedState);
+                panel.toggleTarget(clickedPos);
         Component targetName = clickedState.getBlock().getName();
         switch (result) {
             case ADDED -> player.displayClientMessage(Component.translatable(
@@ -120,21 +122,17 @@ public class ActorSelectorItem extends Item {
             case REMOVED -> player.displayClientMessage(Component.translatable(
                     "message.create_selective_machinery.removed",
                     targetName, panel.getSelectedCount()), true);
-            case WRONG_TYPE -> {
-                ResourceLocation expected = panel.getTargetBlockId();
-                String expectedName = expected == null ? "?" : expected.toString();
-                player.displayClientMessage(Component.translatable(
-                        "message.create_selective_machinery.wrong_type", expectedName), true);
-            }
             case LIMIT -> player.displayClientMessage(Component.translatable(
                     "message.create_selective_machinery.limit"), true);
         }
         return InteractionResult.SUCCESS;
     }
 
-    @Override
-    public boolean isFoil(ItemStack stack) {
-        return getBinding(stack).isPresent() || super.isFoil(stack);
+    private static boolean isBoundTo(ItemStack stack, Level level, BlockPos pos) {
+        return getBinding(stack)
+                .map(binding -> binding.dimension().equals(level.dimension().location().toString())
+                        && binding.pos().equals(pos))
+                .orElse(false);
     }
 
     private static void bind(ItemStack stack, Level level, BlockPos pos) {
@@ -146,6 +144,10 @@ public class ActorSelectorItem extends Item {
             binding.putInt("Z", pos.getZ());
             root.put(BINDING_KEY, binding);
         });
+    }
+
+    private static void clearBinding(ItemStack stack) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> root.remove(BINDING_KEY));
     }
 
     private static Optional<Binding> getBinding(ItemStack stack) {
