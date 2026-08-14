@@ -1,13 +1,14 @@
 package dev.yattu.createselectivemachinery.registry;
 
 import dev.yattu.createselectivemachinery.CreateSelectiveMachinery;
-import dev.yattu.createselectivemachinery.content.ActorSelectorItem;
 import dev.yattu.createselectivemachinery.content.IndividualContraptionControlsBlock;
 import dev.yattu.createselectivemachinery.content.IndividualContraptionControlsBlockEntity;
 import dev.yattu.createselectivemachinery.content.SelectiveDrillBlock;
 import dev.yattu.createselectivemachinery.content.SelectiveDrillBlockEntity;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -25,6 +26,8 @@ public final class ModContent {
             DeferredRegister.createItems(CreateSelectiveMachinery.MOD_ID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreateSelectiveMachinery.MOD_ID);
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateSelectiveMachinery.MOD_ID);
 
     public static final DeferredBlock<IndividualContraptionControlsBlock> INDIVIDUAL_CONTRAPTION_CONTROLS =
             BLOCKS.register("individual_contraption_controls", () ->
@@ -36,10 +39,6 @@ public final class ModContent {
     public static final DeferredItem<BlockItem> INDIVIDUAL_CONTRAPTION_CONTROLS_ITEM =
             ITEMS.register("individual_contraption_controls", () ->
                     new BlockItem(INDIVIDUAL_CONTRAPTION_CONTROLS.get(), new Item.Properties()));
-
-    public static final DeferredItem<ActorSelectorItem> ACTOR_SELECTOR =
-            ITEMS.register("actor_selector", () ->
-                    new ActorSelectorItem(new Item.Properties().stacksTo(1)));
 
     public static final DeferredBlock<SelectiveDrillBlock> SELECTIVE_DRILL =
             BLOCKS.register("selective_drill", () ->
@@ -65,6 +64,16 @@ public final class ModContent {
                             SelectiveDrillBlockEntity::new,
                             SELECTIVE_DRILL.get()).build(null));
 
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN_TAB =
+            CREATIVE_MODE_TABS.register("main", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.create_selective_machinery"))
+                    .icon(() -> INDIVIDUAL_CONTRAPTION_CONTROLS_ITEM.get().getDefaultInstance())
+                    .displayItems((parameters, output) -> {
+                        output.accept(INDIVIDUAL_CONTRAPTION_CONTROLS_ITEM.get());
+                        output.accept(SELECTIVE_DRILL_ITEM.get());
+                    })
+                    .build());
+
     private ModContent() {
     }
 
@@ -72,5 +81,6 @@ public final class ModContent {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         BLOCK_ENTITY_TYPES.register(modEventBus);
+        CREATIVE_MODE_TABS.register(modEventBus);
     }
 }

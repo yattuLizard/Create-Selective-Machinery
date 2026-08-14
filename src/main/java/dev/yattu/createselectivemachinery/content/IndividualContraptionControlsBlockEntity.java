@@ -9,11 +9,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -23,8 +21,6 @@ public class IndividualContraptionControlsBlockEntity extends SmartBlockEntity {
     public static final int MAX_TARGETS = SelectionData.MAX_TARGETS;
 
     private final Set<BlockPos> targetOffsets = new LinkedHashSet<>();
-    @Nullable
-    private ResourceLocation targetBlockId;
     private boolean powered;
 
     public final LerpedFloat indicator;
@@ -102,35 +98,22 @@ public class IndividualContraptionControlsBlockEntity extends SmartBlockEntity {
         return targetOffsets.size();
     }
 
-    @Nullable
-    public ResourceLocation getTargetBlockId() {
-        return targetBlockId;
-    }
-
-    public SelectionResult toggleTarget(BlockPos targetWorldPos, BlockState targetState) {
+    public SelectionResult toggleTarget(BlockPos targetWorldPos) {
         Direction facing = getBlockState().getValue(IndividualContraptionControlsBlock.FACING);
         BlockPos worldOffset = targetWorldPos.subtract(worldPosition);
         BlockPos storedOffset = SelectionData.toControllerFrame(worldOffset, facing).immutable();
-        ResourceLocation selectedBlockId = SelectionData.blockId(targetState.getBlock());
 
         if (targetOffsets.contains(storedOffset)) {
             targetOffsets.remove(storedOffset);
-            if (targetOffsets.isEmpty()) {
-                targetBlockId = null;
-            }
             setChanged();
             notifyUpdate();
             return SelectionResult.REMOVED;
         }
 
-        if (targetBlockId != null && !targetBlockId.equals(selectedBlockId)) {
-            return SelectionResult.WRONG_TYPE;
-        }
         if (targetOffsets.size() >= MAX_TARGETS) {
             return SelectionResult.LIMIT;
         }
 
-        targetBlockId = selectedBlockId;
         targetOffsets.add(storedOffset);
         setChanged();
         notifyUpdate();
@@ -139,7 +122,6 @@ public class IndividualContraptionControlsBlockEntity extends SmartBlockEntity {
 
     public void clearSelections() {
         targetOffsets.clear();
-        targetBlockId = null;
         setChanged();
         notifyUpdate();
     }
@@ -148,7 +130,6 @@ public class IndividualContraptionControlsBlockEntity extends SmartBlockEntity {
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
         powered = tag.getBoolean("Powered");
-        targetBlockId = SelectionData.readTargetBlock(tag);
         targetOffsets.clear();
         targetOffsets.addAll(SelectionData.readOffsets(tag));
     }
@@ -157,13 +138,12 @@ public class IndividualContraptionControlsBlockEntity extends SmartBlockEntity {
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         tag.putBoolean("Powered", powered);
-        SelectionData.write(tag, targetBlockId, targetOffsets);
+        SelectionData.write(tag, targetOffsets);
     }
 
     public enum SelectionResult {
         ADDED,
         REMOVED,
-        WRONG_TYPE,
         LIMIT
     }
 }

@@ -8,12 +8,10 @@ import dev.yattu.createselectivemachinery.content.IndividualControlsMovementBeha
 import dev.yattu.createselectivemachinery.content.IndividualControlsMovingInteraction;
 import dev.yattu.createselectivemachinery.content.SelectiveDrillMovementBehaviour;
 import dev.yattu.createselectivemachinery.registry.ModContent;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import org.slf4j.Logger;
 
 @Mod(CreateSelectiveMachinery.MOD_ID)
@@ -24,7 +22,6 @@ public final class CreateSelectiveMachinery {
     public CreateSelectiveMachinery(IEventBus modEventBus, ModContainer modContainer) {
         ModContent.register(modEventBus);
         modEventBus.addListener(this::commonSetup);
-        modEventBus.addListener(this::addCreativeTabContents);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
@@ -42,17 +39,5 @@ public final class CreateSelectiveMachinery {
                     ModContent.SELECTIVE_DRILL.get(),
                     () -> 4.0D);
         });
-    }
-
-    private void addCreativeTabContents(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
-            event.accept(ModContent.INDIVIDUAL_CONTRAPTION_CONTROLS_ITEM.get());
-        }
-        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(ModContent.ACTOR_SELECTOR.get());
-        }
-        if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
-            event.accept(ModContent.SELECTIVE_DRILL_ITEM.get());
-        }
     }
 }
