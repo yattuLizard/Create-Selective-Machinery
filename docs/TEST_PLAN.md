@@ -1,93 +1,75 @@
-# In-game test plan
+# Create: Selective Machinery 1.2.0 Test Plan
 
-## Required environment
+## 前提
 
 - Minecraft 1.21.1
-- NeoForge 21.1.219 or newer in the 21.1 line
+- NeoForge 21.1.219
 - Create 6.0.10 build 280
-- Create: Selective Machinery 1.1.0
 - Java 21
+- Create: Selective Machinery 1.2.0
 
-## Individual control panel static tests
+## 1．起動と登録
 
-1. Place an Individual Contraption Controls block.
-2. Bind the Actor Selector to it.
-3. Select two Mechanical Rollers and verify that the selection count becomes 2.
-4. Select a third Roller and select it again, verifying the add and remove messages.
-5. Try selecting a different Actor type and verify that it is rejected.
-6. Shift-use the selector on the panel and verify that all selections are cleared.
-7. Toggle the panel by hand.
-8. Apply and remove a redstone signal, verifying that signal present means disabled.
+1. クライアントを起動し，MOD一覧にCreate: Selective Machinery 1.2.0が表示されることを確認する．
+2. 専用クリエイティブタブ`Create: Selective Machinery`が存在することを確認する．
+3. タブ内に`個別からくり操作盤`と`フィルタードリル`の2項目だけが本Mod由来アイテムとして表示されることを確認する．
+4. 旧`からくり選択レンチ`がクリエイティブ，レシピ，`/give`候補から削除されていることを確認する．
+5. フィルタードリルの内部IDが`create_selective_machinery:selective_drill`のままであることを確認する．
 
-## Individual control panel moving tests
+## 2．Createレンチ選択モード
 
-1. Assemble a train carriage containing three Mechanical Rollers and one panel.
-2. Register only Roller A and Roller C before assembly.
-3. Move the train over terrain and toggle the moving panel.
-4. Verify that A and C stop while B remains active.
-5. Toggle the panel again and verify that A and C resume.
-6. Save and reload the world, then repeat the test.
-7. Disassemble and reassemble the carriage, then repeat the test.
+1. 個別からくり操作盤を設置する．
+2. Create標準レンチで操作盤を右クリックし，接続メッセージが表示されることを確認する．
+3. Mechanical Rollerを右クリックして追加されることを確認する．
+4. Mechanical Drillを右クリックして，同じ操作盤へ異種Actorとして追加できることを確認する．
+5. Deployerも追加し，3種類が混在した状態で選択数が3になることを確認する．
+6. 選択済みActorを再度右クリックし，そのActorだけ解除されることを確認する．
+7. MovementBehaviourを持たない通常ブロックへレンチを使い，Create標準のレンチ動作が妨げられないことを確認する．
+8. 同じ操作盤を再度右クリックし，選択モード終了メッセージが表示されることを確認する．
+9. 選択モード終了後，ActorへCreateレンチを使ったときに通常のCreateレンチ動作へ戻ることを確認する．
+10. 操作盤をShift＋右クリックし，選択が全消去されて再接続されることを確認する．
+11. 65個目を登録しようとして上限メッセージになることを確認する．
+12. 128ブロックを超えた対象を登録できないことを確認する．
 
-## Control composition tests
+## 3．個別制御
 
-1. Configure two custom panels to select the same Roller.
-2. Verify that the Roller remains disabled while either panel is disabled.
-3. Add standard Create Contraption Controls filtered to Mechanical Rollers.
-4. Verify that a standard type-wide disable overrides enabled custom panels.
-5. Re-enable the standard panel while one custom panel remains disabled, and verify that the selected Roller stays disabled.
+1. 1台の操作盤へRoller，Drill，Deployerを混在登録して組み立てる．
+2. 操作盤をOFFにし，登録した3個体だけが停止することを確認する．
+3. 同種で未登録のActorが稼働し続けることを確認する．
+4. 操作盤をONへ戻し，登録Actorが再開することを確認する．
+5. 複数操作盤から同じActorを登録し，どれか1台でも停止要求中なら停止することを確認する．
+6. Create標準Contraption Controlsの停止要求ともOR合成されることを確認する．
+7. Create側で`canBeDisabledVia`がnullになるActorが存在する場合，個別操作盤が強制的に`disabled=true`へしないことを確認する．
+8. 別Carriageへ配置した選択対象が別車両から誤制御されないことを確認する．
 
-## Rotation and boundary tests
+## 4．選択データ互換性
 
-1. Disassemble the carriage, rotate the whole structure horizontally by 90 degrees, and reassemble it.
-2. Verify that the originally selected Rollers remain selected.
-3. Verify rejection beyond 128 blocks.
-4. Verify the 64-target limit.
-5. Verify that a panel cannot control an Actor in another carriage contraption.
+1. 1.1.0でActorを選択済みのワールドをバックアップして1.2.0で読み込む．
+2. 旧選択位置が維持されることを確認する．
+3. 旧単一ブロック種制約がなくなり，既存操作盤へ別種Actorを追加できることを確認する．
+4. 操作盤を保存し直した後も選択が維持されることを確認する．
+5. 操作盤と対象をまとめて90°，180°，270°回転して再配置し，選択関係が維持されることを確認する．
 
-## Selective Drill stationary tests
+## 5．フィルタードリル固定設置
 
-1. Place a Selective Drill facing a line of stone, dirt, gravel, obsidian, and bedrock.
-2. Connect rotational power and verify that an empty filter breaks nothing.
-3. Apply a stone block item to a lateral filter slot.
-4. Verify that stone breaks and dirt does not break.
-5. Replace the filter with dirt and verify that the previous crack animation is cleared and only dirt breaks.
-6. Clear the filter with an empty hand and verify that all breaking stops.
-7. Set a whitelist List Filter containing stone and dirt and verify that both break.
-8. Set a blacklist List Filter containing stone and verify that breakable non-stone blocks break while stone does not.
-9. Set an Attribute Filter and verify its item-attribute semantics against representative block items.
-10. Verify that bedrock and Create non-breakable-tagged blocks remain unbreakable even when a filter matches.
-11. Verify that drops and the inherited cobblestone-generator optimization behave like the standard Mechanical Drill.
-12. Verify that changing shaft speed changes breaking speed and that the stress tooltip reports 4 SU/RPM.
+1. フィルター未設定で回転させ，何も壊さないことを確認する．
+2. 石を直接指定して石だけを破壊することを確認する．
+3. List Filterのホワイトリスト／ブラックリストを確認する．
+4. Attribute Filterを確認する．
+5. フィルター変更時に途中の破壊進捗が正しくリセットされることを確認する．
+6. 岩盤などCreate標準ドリルで破壊不能なブロックがフィルター指定だけでは破壊されないことを確認する．
 
-## Selective Drill moving contraption tests
+## 6．フィルタードリル移動時
 
-1. Set a Selective Drill to stone before assembly.
-2. Assemble it on a piston contraption, bearing contraption, minecart contraption, and train carriage where practical.
-3. Move it into stone and verify that stone breaks and drops are collected or dropped according to Create configuration.
-4. Move it into dirt and verify that dirt is not broken.
-5. On piston and gantry contraptions，drive the drill into an unmatched solid block and verify that terrain collision blocks or stops the contraption instead of treating the block as breakable.
-6. Verify that an empty-filter drill assembled onto a contraption breaks nothing and is blocked by an ordinary solid block.
-7. Save and reload the world while the contraption exists，then repeat the matching and non-matching tests.
-8. Disassemble and verify that the configured filter is restored on the placed Selective Drill.
-9. Verify whitelist and blacklist List Filters after assembly.
-10. Put a matching falling block below a non-matching falling block，complete the lower block's break cycle，and verify that the non-matching top block remains intact while the contraption remains stalled or blocked for retry.
-11. Put only matching falling blocks in the stack and verify that Create's normal top-to-bottom retry behaviour still completes without phasing.
+1. 列車または移動からくりへ搭載し，フィルター一致ブロックだけを破壊することを確認する．
+2. 不一致の固体ブロックを勝手に破壊しないことを確認する．
+3. 不一致ブロックを無条件にすり抜けないことを確認する．
+4. 砂・砂利など落下ブロック周辺でCreate標準の再試行／stall挙動が壊れていないことを確認する．
+5. フィルタードリルを個別からくり操作盤へ登録して個別停止できることを確認する．
 
-## Selective Drill control and rendering tests
+## 7．専用サーバー
 
-1. Add Selective Drill to standard Contraption Controls and verify type-wide disable and re-enable.
-2. Select two of three Selective Drills with Individual Contraption Controls and verify position-specific control.
-3. Verify OR composition when both control systems target the same Selective Drill.
-4. Verify the stationary drill head rotates with Flywheel enabled and disabled.
-5. Verify the configured filter item is rendered on the drill casing.
-6. Verify the moving drill head is rendered on trains and other moving contraptions.
-7. Verify all six facing directions and waterlogging states render with the correct orientation.
-
-## Client/server and persistence tests
-
-1. Repeat filter changes on a dedicated server with two clients observing.
-2. Verify filter changes synchronize without relogging.
-3. Verify breaking particles, progress, sounds, and drops are not duplicated client-side.
-4. Restart the dedicated server and verify all filters and panel selections persist.
-5. Verify removing a drill containing a Create filter item returns that filter according to Create's normal FilteringBehaviour rules.
+1. 専用サーバーがクライアント専用クラス参照でクラッシュしないことを確認する．
+2. 複数プレイヤーで同じ操作盤を設定し，選択データがサーバー側で正しく保存されることを確認する．
+3. 再ログイン，再起動後も操作盤の選択位置が維持されることを確認する．
+4. CreateレンチのCustomDataによる選択モードがクライアントとサーバーで同期することを確認する．
