@@ -30,7 +30,7 @@ public abstract class ContraptionColliderMixin {
                             + "Lnet/minecraft/core/BlockPos;"
                             + "Lnet/minecraft/world/level/block/state/BlockState;)Z"),
             remap = false)
-    private static boolean individualContraptionControls$checkSelectiveDrillCollision(
+    private static boolean createSelectiveMachinery$checkSelectiveDrillCollision(
             BlockBreakingMovementBehaviour behaviour,
             Level level,
             BlockPos breakingPos,

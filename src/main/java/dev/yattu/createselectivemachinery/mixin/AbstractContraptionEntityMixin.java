@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = AbstractContraptionEntity.class, remap = false)
 public abstract class AbstractContraptionEntityMixin {
     @Inject(method = "tickActors", at = @At("HEAD"), remap = false)
-    private void individualContraptionControls$applySelectionState(CallbackInfo callbackInfo) {
+    private void createSelectiveMachinery$applySelectionState(CallbackInfo callbackInfo) {
         AbstractContraptionEntity self = (AbstractContraptionEntity) (Object) this;
         IndividualControlRuntime.recompute(self.getContraption());
     }

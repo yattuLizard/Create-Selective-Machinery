@@ -1,6 +1,5 @@
 plugins {
     id 'java-library'
-    id 'maven-publish'
     id 'net.neoforged.gradle.userdev' version '7.1.38'
 }
 
@@ -13,14 +12,9 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-sourceSets.main.resources {
-    srcDir('src/generated/resources')
-}
-
 repositories {
     maven { url = 'https://maven.createmod.net' }
     maven { url = 'https://maven.ithundxr.dev/snapshots' }
-    maven { url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven' }
 }
 
 runs {
@@ -32,18 +26,10 @@ runs {
     }
 
     client {
-        systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
     }
 
     server {
-        systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         argument '--nogui'
-    }
-
-    data {
-        arguments.addAll '--mod', project.mod_id, '--all', '--output',
-                file('src/generated/resources/').getAbsolutePath(), '--existing',
-                file('src/main/resources/').getAbsolutePath()
     }
 }
 
@@ -104,13 +90,5 @@ jar {
                 'Implementation-Version'  : archiveVersion,
                 'Implementation-Vendor'   : 'yattu'
         ])
-    }
-}
-
-publishing {
-    publications {
-        register('mavenJava', MavenPublication) {
-            from components.java
-        }
     }
 }
