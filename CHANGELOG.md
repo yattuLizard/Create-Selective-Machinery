@@ -1,5 +1,7 @@
 # Changelog
 
+[日本語](CHANGELOG.ja.md) | English
+
 ## 1.3.0
 
 - Fixed selection mode being impossible to enter or leave. The panel's `useWithoutItem` override consumed the click before `WrenchItem#useOn` could run, so `WrenchItemMixin` never fired. The panel now returns `SKIP_DEFAULT_BLOCK_INTERACTION` from `useItemOn` while a Create Wrench is held.
